@@ -1,0 +1,1223 @@
+{
+  "replicates": 128,
+  "blocks": 5,
+  "steps_per_block": 8,
+  "grid": [
+    0.0,
+    0.2,
+    0.5,
+    1.0
+  ],
+  "validation_trials_per_branch_per_block": 256,
+  "synthetic_only": true,
+  "cases": {
+    "all_full": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 0,
+        "advantages_move": 0,
+        "strict_rank_reversal": 0
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "0.2": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "0.5": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "1.0": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "tuned_fixed": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "periodic": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "periodic_minus_tuned_pp": 0.0,
+      "paired_monte_carlo_se_pp": 0.0,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.50101,
+        0.38924,
+        0.2149,
+        0.08852,
+        0.0415
+      ],
+      "tuned_fixed_counts": [
+        0,
+        128,
+        0,
+        0
+      ]
+    },
+    "uninformative": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1659,
+        "strict_rank_reversal": 645
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "0.2": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "0.5": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "1.0": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "tuned_fixed": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "periodic": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "periodic_minus_tuned_pp": 0.0,
+      "paired_monte_carlo_se_pp": 0.0,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.45672,
+        0.32741,
+        0.20496,
+        0.11856,
+        0.06834
+      ],
+      "tuned_fixed_counts": [
+        0,
+        128,
+        0,
+        0
+      ]
+    },
+    "popular_helpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1649,
+        "strict_rank_reversal": 611
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 73.9822,
+          "sd_pct": 2.0149
+        },
+        "0.2": {
+          "mean_pct": 76.7864,
+          "sd_pct": 0.6014
+        },
+        "0.5": {
+          "mean_pct": 78.1343,
+          "sd_pct": 0.1957
+        },
+        "1.0": {
+          "mean_pct": 78.7672,
+          "sd_pct": 0.1052
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 78.5799,
+        "sd_pct": 0.5607
+      },
+      "tuned_fixed": {
+        "mean_pct": 78.7672,
+        "sd_pct": 0.1052
+      },
+      "periodic": {
+        "mean_pct": 78.7223,
+        "sd_pct": 0.2187
+      },
+      "periodic_minus_tuned_pp": -0.0449,
+      "paired_monte_carlo_se_pp": 0.018,
+      "replicates_switching_after_block_one": 13,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          14,
+          0,
+          114
+        ],
+        [
+          0,
+          6,
+          0,
+          122
+        ],
+        [
+          0,
+          4,
+          0,
+          124
+        ],
+        [
+          0,
+          1,
+          0,
+          127
+        ],
+        [
+          0,
+          1,
+          0,
+          127
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.76214,
+        0.87285,
+        0.92207,
+        0.94561,
+        0.95863
+      ],
+      "tuned_fixed_counts": [
+        0,
+        0,
+        0,
+        128
+      ]
+    },
+    "popular_unhelpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1640,
+        "strict_rank_reversal": 533
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 73.4215,
+          "sd_pct": 0.2543
+        },
+        "0.2": {
+          "mean_pct": 73.4031,
+          "sd_pct": 0.2729
+        },
+        "0.5": {
+          "mean_pct": 73.3481,
+          "sd_pct": 0.3174
+        },
+        "1.0": {
+          "mean_pct": 73.2145,
+          "sd_pct": 0.2594
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 73.4054,
+        "sd_pct": 0.2735
+      },
+      "tuned_fixed": {
+        "mean_pct": 73.4185,
+        "sd_pct": 0.2115
+      },
+      "periodic": {
+        "mean_pct": 73.4054,
+        "sd_pct": 0.2735
+      },
+      "periodic_minus_tuned_pp": -0.0131,
+      "paired_monte_carlo_se_pp": 0.0099,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.2985,
+        0.12368,
+        0.05222,
+        0.02723,
+        0.01741
+      ],
+      "tuned_fixed_counts": [
+        2,
+        124,
+        0,
+        2
+      ]
+    },
+    "helpful_then_unhelpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1649,
+        "strict_rank_reversal": 611
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 70.7257,
+          "sd_pct": 1.5439
+        },
+        "0.2": {
+          "mean_pct": 69.0173,
+          "sd_pct": 2.0051
+        },
+        "0.5": {
+          "mean_pct": 58.1355,
+          "sd_pct": 5.9976
+        },
+        "1.0": {
+          "mean_pct": 38.2787,
+          "sd_pct": 0.8103
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 41.6174,
+        "sd_pct": 9.5638
+      },
+      "tuned_fixed": {
+        "mean_pct": 70.7524,
+        "sd_pct": 1.3497
+      },
+      "periodic": {
+        "mean_pct": 49.6049,
+        "sd_pct": 9.8875
+      },
+      "periodic_minus_tuned_pp": -21.1475,
+      "paired_monte_carlo_se_pp": 0.8624,
+      "replicates_switching_after_block_one": 96,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          14,
+          0,
+          114
+        ],
+        [
+          0,
+          6,
+          0,
+          122
+        ],
+        [
+          45,
+          9,
+          0,
+          74
+        ],
+        [
+          71,
+          9,
+          1,
+          47
+        ],
+        [
+          90,
+          8,
+          1,
+          29
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.76214,
+        0.87285,
+        0.8366,
+        0.73344,
+        0.54845
+      ],
+      "tuned_fixed_counts": [
+        107,
+        21,
+        0,
+        0
+      ]
+    },
+    "unhelpful_then_helpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1640,
+        "strict_rank_reversal": 533
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 55.2556,
+          "sd_pct": 0.161
+        },
+        "0.2": {
+          "mean_pct": 55.2822,
+          "sd_pct": 0.3187
+        },
+        "0.5": {
+          "mean_pct": 55.4332,
+          "sd_pct": 0.1873
+        },
+        "1.0": {
+          "mean_pct": 56.262,
+          "sd_pct": 1.6179
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 55.2789,
+        "sd_pct": 0.3181
+      },
+      "tuned_fixed": {
+        "mean_pct": 56.1096,
+        "sd_pct": 1.6787
+      },
+      "periodic": {
+        "mean_pct": 55.2789,
+        "sd_pct": 0.3181
+      },
+      "periodic_minus_tuned_pp": -0.8307,
+      "paired_monte_carlo_se_pp": 0.1499,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ],
+        [
+          8,
+          120,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.2985,
+        0.12368,
+        0.08075,
+        0.04958,
+        0.03259
+      ],
+      "tuned_fixed_counts": [
+        0,
+        48,
+        0,
+        80
+      ]
+    }
+  },
+  "independent_validation": {
+    "all_full": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 0,
+        "advantages_move": 0,
+        "strict_rank_reversal": 0
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "0.2": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "0.5": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        },
+        "1.0": {
+          "mean_pct": 72.0219,
+          "sd_pct": 0.8174
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "tuned_fixed": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "periodic": {
+        "mean_pct": 72.0219,
+        "sd_pct": 0.8174
+      },
+      "periodic_minus_tuned_pp": 0.0,
+      "paired_monte_carlo_se_pp": 0.0,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.50101,
+        0.38924,
+        0.2149,
+        0.08852,
+        0.0415
+      ],
+      "tuned_fixed_counts": [
+        0,
+        128,
+        0,
+        0
+      ]
+    },
+    "uninformative": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1659,
+        "strict_rank_reversal": 645
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "0.2": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "0.5": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        },
+        "1.0": {
+          "mean_pct": 55.0,
+          "sd_pct": 0.0
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "tuned_fixed": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "periodic": {
+        "mean_pct": 55.0,
+        "sd_pct": 0.0
+      },
+      "periodic_minus_tuned_pp": 0.0,
+      "paired_monte_carlo_se_pp": 0.0,
+      "replicates_switching_after_block_one": 38,
+      "block_counts_in_grid_order": [
+        [
+          5,
+          114,
+          4,
+          5
+        ],
+        [
+          8,
+          105,
+          8,
+          7
+        ],
+        [
+          11,
+          103,
+          8,
+          6
+        ],
+        [
+          12,
+          93,
+          12,
+          11
+        ],
+        [
+          12,
+          87,
+          15,
+          14
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.46387,
+        0.34692,
+        0.23291,
+        0.15263,
+        0.10289
+      ],
+      "tuned_fixed_counts": [
+        3,
+        119,
+        3,
+        3
+      ]
+    },
+    "popular_helpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1649,
+        "strict_rank_reversal": 611
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 73.9822,
+          "sd_pct": 2.0149
+        },
+        "0.2": {
+          "mean_pct": 76.7864,
+          "sd_pct": 0.6014
+        },
+        "0.5": {
+          "mean_pct": 78.1343,
+          "sd_pct": 0.1957
+        },
+        "1.0": {
+          "mean_pct": 78.7672,
+          "sd_pct": 0.1052
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 77.1627,
+        "sd_pct": 0.8923
+      },
+      "tuned_fixed": {
+        "mean_pct": 77.4513,
+        "sd_pct": 0.8482
+      },
+      "periodic": {
+        "mean_pct": 77.3482,
+        "sd_pct": 0.9524
+      },
+      "periodic_minus_tuned_pp": -0.1031,
+      "paired_monte_carlo_se_pp": 0.0966,
+      "replicates_switching_after_block_one": 27,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          102,
+          9,
+          17
+        ],
+        [
+          1,
+          89,
+          15,
+          23
+        ],
+        [
+          2,
+          84,
+          17,
+          25
+        ],
+        [
+          2,
+          81,
+          19,
+          26
+        ],
+        [
+          4,
+          77,
+          21,
+          26
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.68682,
+        0.78438,
+        0.84895,
+        0.88706,
+        0.91132
+      ],
+      "tuned_fixed_counts": [
+        0,
+        87,
+        15,
+        26
+      ]
+    },
+    "popular_unhelpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1640,
+        "strict_rank_reversal": 533
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 73.4215,
+          "sd_pct": 0.2543
+        },
+        "0.2": {
+          "mean_pct": 73.4031,
+          "sd_pct": 0.2729
+        },
+        "0.5": {
+          "mean_pct": 73.3481,
+          "sd_pct": 0.3174
+        },
+        "1.0": {
+          "mean_pct": 73.2145,
+          "sd_pct": 0.2594
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 73.4038,
+        "sd_pct": 0.2725
+      },
+      "tuned_fixed": {
+        "mean_pct": 73.402,
+        "sd_pct": 0.2731
+      },
+      "periodic": {
+        "mean_pct": 73.4021,
+        "sd_pct": 0.273
+      },
+      "periodic_minus_tuned_pp": 0.0001,
+      "paired_monte_carlo_se_pp": 0.0019,
+      "replicates_switching_after_block_one": 20,
+      "block_counts_in_grid_order": [
+        [
+          4,
+          124,
+          0,
+          0
+        ],
+        [
+          6,
+          117,
+          3,
+          2
+        ],
+        [
+          10,
+          110,
+          5,
+          3
+        ],
+        [
+          9,
+          107,
+          7,
+          5
+        ],
+        [
+          9,
+          105,
+          7,
+          7
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.29917,
+        0.1243,
+        0.05241,
+        0.02731,
+        0.01747
+      ],
+      "tuned_fixed_counts": [
+        2,
+        124,
+        1,
+        1
+      ]
+    },
+    "helpful_then_unhelpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1649,
+        "strict_rank_reversal": 611
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 70.7257,
+          "sd_pct": 1.5439
+        },
+        "0.2": {
+          "mean_pct": 69.0173,
+          "sd_pct": 2.0051
+        },
+        "0.5": {
+          "mean_pct": 58.1355,
+          "sd_pct": 5.9976
+        },
+        "1.0": {
+          "mean_pct": 38.2787,
+          "sd_pct": 0.8103
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 64.2751,
+        "sd_pct": 10.7515
+      },
+      "tuned_fixed": {
+        "mean_pct": 69.6554,
+        "sd_pct": 1.6247
+      },
+      "periodic": {
+        "mean_pct": 63.8493,
+        "sd_pct": 10.5483
+      },
+      "periodic_minus_tuned_pp": -5.8062,
+      "paired_monte_carlo_se_pp": 0.941,
+      "replicates_switching_after_block_one": 35,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          102,
+          9,
+          17
+        ],
+        [
+          1,
+          89,
+          15,
+          23
+        ],
+        [
+          12,
+          87,
+          11,
+          18
+        ],
+        [
+          17,
+          82,
+          13,
+          16
+        ],
+        [
+          19,
+          81,
+          12,
+          16
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.68682,
+        0.78438,
+        0.61717,
+        0.36501,
+        0.21127
+      ],
+      "tuned_fixed_counts": [
+        24,
+        104,
+        0,
+        0
+      ]
+    },
+    "unhelpful_then_helpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1640,
+        "strict_rank_reversal": 533
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 55.2556,
+          "sd_pct": 0.161
+        },
+        "0.2": {
+          "mean_pct": 55.2822,
+          "sd_pct": 0.3187
+        },
+        "0.5": {
+          "mean_pct": 55.4332,
+          "sd_pct": 0.1873
+        },
+        "1.0": {
+          "mean_pct": 56.262,
+          "sd_pct": 1.6179
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 55.2794,
+        "sd_pct": 0.3171
+      },
+      "tuned_fixed": {
+        "mean_pct": 55.6851,
+        "sd_pct": 1.6504
+      },
+      "periodic": {
+        "mean_pct": 55.2851,
+        "sd_pct": 0.3183
+      },
+      "periodic_minus_tuned_pp": -0.4001,
+      "paired_monte_carlo_se_pp": 0.1488,
+      "replicates_switching_after_block_one": 28,
+      "block_counts_in_grid_order": [
+        [
+          4,
+          124,
+          0,
+          0
+        ],
+        [
+          6,
+          117,
+          3,
+          2
+        ],
+        [
+          9,
+          110,
+          6,
+          3
+        ],
+        [
+          11,
+          102,
+          9,
+          6
+        ],
+        [
+          10,
+          98,
+          12,
+          8
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.29917,
+        0.1243,
+        0.08133,
+        0.05003,
+        0.033
+      ],
+      "tuned_fixed_counts": [
+        2,
+        109,
+        2,
+        15
+      ]
+    }
+  },
+  "validate_on_final_family_from_start": {
+    "helpful_then_unhelpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1649,
+        "strict_rank_reversal": 611
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 70.7257,
+          "sd_pct": 1.5439
+        },
+        "0.2": {
+          "mean_pct": 69.0173,
+          "sd_pct": 2.0051
+        },
+        "0.5": {
+          "mean_pct": 58.1355,
+          "sd_pct": 5.9976
+        },
+        "1.0": {
+          "mean_pct": 38.2787,
+          "sd_pct": 0.8103
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 69.3551,
+        "sd_pct": 2.0772
+      },
+      "tuned_fixed": {
+        "mean_pct": 70.7524,
+        "sd_pct": 1.3497
+      },
+      "periodic": {
+        "mean_pct": 69.6016,
+        "sd_pct": 2.109
+      },
+      "periodic_minus_tuned_pp": -1.1508,
+      "paired_monte_carlo_se_pp": 0.1289,
+      "replicates_switching_after_block_one": 47,
+      "block_counts_in_grid_order": [
+        [
+          25,
+          103,
+          0,
+          0
+        ],
+        [
+          47,
+          81,
+          0,
+          0
+        ],
+        [
+          70,
+          58,
+          0,
+          0
+        ],
+        [
+          72,
+          56,
+          0,
+          0
+        ],
+        [
+          72,
+          56,
+          0,
+          0
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.66272,
+        0.73593,
+        0.48452,
+        0.2,
+        0.07291
+      ],
+      "tuned_fixed_counts": [
+        107,
+        21,
+        0,
+        0
+      ]
+    },
+    "unhelpful_then_helpful": {
+      "first_batch_0_vs_1": {
+        "n_groups": 2048,
+        "raw_reward_moves": 1930,
+        "advantages_move": 1640,
+        "strict_rank_reversal": 533
+      },
+      "fixed": {
+        "0.0": {
+          "mean_pct": 55.2556,
+          "sd_pct": 0.161
+        },
+        "0.2": {
+          "mean_pct": 55.2822,
+          "sd_pct": 0.3187
+        },
+        "0.5": {
+          "mean_pct": 55.4332,
+          "sd_pct": 0.1873
+        },
+        "1.0": {
+          "mean_pct": 56.262,
+          "sd_pct": 1.6179
+        }
+      },
+      "pick_after_first_block_then_freeze": {
+        "mean_pct": 56.2059,
+        "sd_pct": 1.6401
+      },
+      "tuned_fixed": {
+        "mean_pct": 56.1096,
+        "sd_pct": 1.6787
+      },
+      "periodic": {
+        "mean_pct": 56.2059,
+        "sd_pct": 1.6401
+      },
+      "periodic_minus_tuned_pp": 0.0963,
+      "paired_monte_carlo_se_pp": 0.0263,
+      "replicates_switching_after_block_one": 0,
+      "block_counts_in_grid_order": [
+        [
+          0,
+          17,
+          0,
+          111
+        ],
+        [
+          0,
+          17,
+          0,
+          111
+        ],
+        [
+          0,
+          17,
+          0,
+          111
+        ],
+        [
+          0,
+          17,
+          0,
+          111
+        ],
+        [
+          0,
+          17,
+          0,
+          111
+        ]
+      ],
+      "initially_popular_strategy_probability_after_each_block": [
+        0.38911,
+        0.18768,
+        0.15072,
+        0.10411,
+        0.0722
+      ],
+      "tuned_fixed_counts": [
+        0,
+        48,
+        0,
+        80
+      ]
+    }
+  }
+}
