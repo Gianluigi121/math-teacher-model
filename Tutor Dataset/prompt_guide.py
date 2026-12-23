@@ -2,8 +2,8 @@
 import json
 
 import example
+import pipeline
 import prompts
-from pipeline import Settings, generate
 
 TITLES = {
     "pair": "Generate the two student mistakes",
@@ -15,15 +15,17 @@ TITLES = {
 
 
 def guide():
+    """Build PROMPTS.md from the first request and reply at each stage."""
     examples = {}
 
     def capture(**request):
         output = example.scripted(**request)
-        # Record the first example of each prompt. A is the running example.
-        examples.setdefault(request["stage"], (request, output))
+        stage = request["stage"]
+        if stage not in examples:
+            examples[stage] = (request, output)
         return output
 
-    report = generate(example.PROBLEM, Settings(), capture)
+    report = pipeline.generate(example.PROBLEM, pipeline.Settings(), capture)
     if not report["candidate"] or list(examples) != list(TITLES):
         raise ValueError("The scripted example failed to reach all five stages.")
 
@@ -39,11 +41,11 @@ def guide():
         "In the algebra example, both students report 5. Try to reconstruct that answer from "
         "each student's work before reading the diagnoses.",
     ]
-    for i, (stage, title) in enumerate(TITLES.items(), 1):
+    for index, stage in enumerate(TITLES, start=1):
         request, output = examples[stage]
         count = report["stats"][stage]
         sections.extend([
-            f"## {i}. {title}",
+            f"## {index}. {TITLES[stage]}",
             f"`{stage}` · {count} {'request' if count == 1 else 'requests'} per complete group",
             "**System instructions**",
             "```text\n" + request["instructions"] + "\n```",
@@ -55,8 +57,13 @@ def guide():
         if stage == "pair":
             sections.extend([
                 "**When two natural mistakes are unavailable**",
-                json_block(dict(status="rejected", reason="The second method needs an extra slip.",
-                                student_wrong_answer="", a_work="", b_work="")),
+                json_block({
+                    "status": "rejected",
+                    "reason": "The second method needs an extra slip.",
+                    "student_wrong_answer": "",
+                    "a_work": "",
+                    "b_work": "",
+                }),
             ])
     sections += [
         "## Approval",

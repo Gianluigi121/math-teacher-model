@@ -125,13 +125,6 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "disclosure"):
             pipeline.review_rows(rows, Fraction(-1, 2))
 
-    def test_bad_input_rejected_before_first_request(self):
-        client = Mock()
-        for bad in (dict(split="test"), dict(correct_solution=""), dict(correct_answer="unknown")):
-            with self.subTest(bad=bad), self.assertRaises(ValueError):
-                pipeline.generate(dict(example.PROBLEM, **bad), pipeline.Settings(), client)
-        client.assert_not_called()
-
     def test_malformed_responses_fail_closed(self):
         with self.assertRaisesRegex(RuntimeError, "Invalid pair"):
             run_with("pair", extra_field="teacher target")

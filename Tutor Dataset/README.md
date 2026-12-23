@@ -1,6 +1,18 @@
 # Building a math tutor dataset
 
-Start with the **[five prompts and scripted examples](PROMPTS.md)** or jump to [the Python implementation](pipeline.py). You can learn the workflow and run every test without a key. This folder contains code for constructing and reviewing examples. SFT training on the Mac comes later.
+This folder prepares training examples for a math tutor. You can try the demo and run every test offline. Only `tutor.py run` can send paid requests.
+
+## Where to start reading
+
+| Step | Start here | What comes out |
+| --- | --- | --- |
+| Prepare GSM8K | [intake.py](intake.py) → `prepare()` | One file of questions with train, validation and test labels |
+| Choose questions | [tutor.py](tutor.py) → `main()` calls [records.py](records.py) → `select()` | A sample of training rows |
+| Generate examples | [pipeline.py](pipeline.py) → `build_group()` | Four attempts with diagnoses and hints, or a reason to skip the question |
+| Review | [review.py](review.py) → `write_review()` | A local page where you approve or reject each group |
+| Export | [records.py](records.py) → `export()` | Four rows in `sft.jsonl` per approved group |
+
+Run `intake.py` separately to build `data/problems.jsonl`. It checks every question, numeric answer and worked solution before writing the file. Both `plan` and `run` read that file. If you supply a different file with `--input`, they check the selected rows before making any requests. The demo uses one scripted question and skips preparation and sampling.
 
 ## Start with the offline walkthrough
 
@@ -19,7 +31,7 @@ To run the offline tests, use `python3 -B -m unittest discover -s tests -v`. The
 
 ## Follow one real question through the code
 
-Start with `generate()` in [pipeline.py](pipeline.py). It constructs [two mistakes and their paraphrases](../README.md#same-answer-different-mistakes) using the five prompt templates in [prompts.py](prompts.py) through the client provided by the caller. In the demo the client reads scripted replies. Only the explicitly enabled `run` command can send these requests to OpenAI.
+Read the five numbered steps in `build_group()` alongside the [worked examples](PROMPTS.md). Each call to `ask()` uses a template from [prompts.py](prompts.py). The surrounding `generate()` function records each reply and the outcome. A rejected question stops at that step, and the run continues with the next question.
 
 | Prompt | What happens | Requests per complete group |
 | --- | --- | ---: |
@@ -29,7 +41,7 @@ Start with `generate()` in [pipeline.py](pipeline.py). It constructs [two mistak
 | 4. Write a hint | Use only that student's inputs and diagnosis to write one public guiding question. | 4 |
 | 5. Verify | Withhold the answer fields. Ask a second model to solve the problem and reconstruct all four results, then check the math, diagnoses and hints. Compare all five numbers against the stored values locally. | 1 |
 
-One question yields **zero or four** demonstrations. The code stops on a failed stage. All seven reviewer flags must pass before human review. Only an approved group enters the export. The goal of 10 approved questions would yield 40 demonstrations, and may take more than 10 source questions.
+All seven reviewer checks must pass before human review. Getting 10 approved questions (40 demonstrations) may take more than 10 source questions.
 
 For example, if the writer cannot produce a plausible pair, the pipeline stops after the first request. The audit records the reason. There is no random search for matching answers or automatic retry.
 
@@ -55,6 +67,8 @@ python3 tutor.py plan --limit 10 --save-inputs data/pilot.jsonl
 - Seed 42 shuffles training and validation labels within the original training file. The entire official test file is reserved for final evaluation. All four variants of a question inherit its split.
 - `data/intake_audit.json` records both file URLs and hashes, the seed and split counts. The `--seed` on `tutor.py plan` and `tutor.py run` controls selection within the training split.
 - Intake keeps repeated questions and all reference answers. Review the selected questions for ambiguity and check for overlap across splits before reporting results.
+
+`select()` keeps only training rows and uses Python's `random.sample()` to pick questions without replacement. Use the same input file, row order, limit and seed to repeat a selection. Sampling all ten rows from a saved pilot keeps the same ten questions but can change their order.
 
 The preview reports the maximum request count and a conservative reservation estimate for generating the pairs alone. The other prompt lengths depend on the replies. A complete question takes 12 requests across the five templates.
 

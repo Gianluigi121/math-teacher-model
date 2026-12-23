@@ -3,6 +3,7 @@
 Run with python3 -B verify.py. Only the later synthetic training test needs NumPy.
 """
 import sys
+from itertools import product
 from math import isclose
 from pathlib import Path
 
@@ -12,44 +13,49 @@ from conditional_reward import advantages, score
 
 
 def check_math():
-    # Exhaust the single-pair, single-retry state space with discrete ratings.
-    n = 0
-    for grade in range(4):
-        for peer in range(4):
-            for agreement in range(4):
-                for valid in (False, True):
-                    for peer_valid in (False, True):
-                        for repaired in (None, False, True):
-                            for correct in (False, True):
-                                retry = [(repaired, correct)]
-                                row = [(peer, agreement, peer_valid)]
-                                hard = score(grade, row, retry, valid=valid)
-                                off = score(grade, row, retry, valid=valid, gate_consistency=False)
-                                slope = agreement/12 if valid and peer_valid and min(grade, peer)<3 else 0
-                                assert isclose(off, hard + slope)
-                                for lam in (0, .2, .5, 1):
-                                    r = score(grade, row, retry, retention=lam, valid=valid)
-                                    assert isclose(r, hard + lam*slope)
-                                    n += 1
-    print(f"Scoring checks: {n} passed, including invalid hints and unknown repairs.")
-    # A group's raw rewards can move without changing ANY standardized advantage.
-    base, d = [.25, .5, .75, .75], [.125] * 4
-    shifted = [v + u for v, u in zip(base, d)]
-    assert advantages(shifted) == advantages(base)
-    for lam in (.1, .2, .5, 1.):
-        assert all(isclose(x, y) for x,y in zip(advantages([lam*x for x in base]), advantages(base)))
-    # One eligible rank reversal with the actual score(), including a fixed peer.
-    # Four candidates for one exact input. Same 2/3 peer and valid in every row.
-    # Each candidate has two synthetic retries. Only the first pair agrees.
+    # Try every combination of grades, validity flags and student outcomes.
+    grades = product(range(4), repeat=3)
+    validity = product((False, True), repeat=2)
+    retries = product((None, False, True), (False, True))
+    checks = 0
+    for ratings, flags, retry in product(grades, validity, retries):
+        grade, peer_grade, agreement = ratings
+        valid, peer_valid = flags
+        partners = [(peer_grade, agreement, peer_valid)]
+        strict = score(grade, partners, [retry], valid=valid)
+        full = score(grade, partners, [retry], valid=valid, gate_consistency=False)
+
+        # Retention can restore at most the agreement term, worth 1/4.
+        withheld = 0
+        if valid and peer_valid and min(grade, peer_grade) < 3:
+            withheld = (agreement / 3) / 4
+        assert isclose(full, strict + withheld)
+        for retention in (0, 0.2, 0.5, 1):
+            reward = score(grade, partners, [retry], valid=valid, retention=retention)
+            assert isclose(reward, strict + retention * withheld)
+            checks += 1
+    print(f"Scoring checks: {checks} passed, including invalid hints and unknown repairs.")
+
+    # A common shift or positive rescaling preserves standardized advantages.
+    base = [0.25, 0.5, 0.75, 0.75]
+    expected = advantages(base)
+    assert advantages([value + 0.125 for value in base]) == expected
+    for scale in (0.1, 0.2, 0.5, 1.0):
+        scaled = advantages([scale * value for value in base])
+        assert all(isclose(x, y) for x, y in zip(scaled, expected))
+
+    # Four candidates share a partner graded 2/3. Only the first candidate
+    # agrees with it, so increasing retention can move it ahead of the second.
     rows = [(2, 3, [(True, False), (False, False)]),
             (3, 0, [(True, False), (False, False)]),
             (1, 0, [(False, False), (False, False)]),
             (3, 0, [(True, True), (False, False)])]
-    for lam in (.2, .5):
-        r = [score(g, [(2, c, True)], retries, retention=lam) for g, c, retries in rows]
-        assert (r[0] > r[1]) == (lam == .5)
-        print(f"Mixed group, lambda {lam}: rewards {[round(x,4) for x in r]}, "
-              f"advantages {[round(x,4) for x in advantages(r)]}")
+    for retention in (0.2, 0.5):
+        rewards = [score(grade, [(2, agreement, True)], attempts, retention=retention)
+                   for grade, agreement, attempts in rows]
+        assert (rewards[0] > rewards[1]) == (retention == 0.5)
+        print(f"Mixed group, lambda {retention}: rewards {[round(x, 4) for x in rewards]}, "
+              f"advantages {[round(x, 4) for x in advantages(rewards)]}")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,20 @@ def toy_sources(*questions, test=()):
 
 
 class IntakeTests(unittest.TestCase):
+    def test_incomplete_rows_fail_during_preparation(self):
+        for invalid in (
+            {"question": "  "},
+            {"question": None},
+            {"answer": None},
+            {"answer": "work\n#### unknown"},
+            {"answer": "\n#### 4"},
+        ):
+            with self.subTest(invalid=invalid):
+                raw = toy_sources("How many?")
+                raw["gsm8k_train"][0].update(invalid)
+                with self.assertRaises(ValueError):
+                    intake.prepare(raw)
+
     def test_repeated_questions_keep_distinct_source_ids_and_answers(self):
         raw = toy_sources("How many?", "How many?", "HOW MANY?")
         raw["gsm8k_train"][1]["answer"] = "Different source solution\n#### 7"

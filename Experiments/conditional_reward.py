@@ -37,31 +37,40 @@ def score(adaptation, partners, revisions, *, valid=True,
     if adaptation not in range(4) or not partners or not revisions:
         raise ValueError("Expected a 0–3 grade, paraphrase partners and student retries.")
 
-    # Teacher. Only the agreement bonus depends on both adaptation grades.
+    # Compare the hint with each paraphrase partner. Invalid partners still
+    # count in the average, with zero agreement credit.
     consistency = []
     for other_grade, agreement, other_valid in partners:
         if other_grade not in range(4) or agreement not in range(4):
             raise ValueError("Judge grades must be integers from 0 to 3.")
-        both_targeted = adaptation == 3 and other_grade == 3
-        weight = 1.0 if both_targeted or not gate_consistency else retention
-        consistency.append(weight * agreement / 3 if other_valid else 0.0)
+        if not other_valid:
+            consistency.append(0.0)
+            continue
+        weight = 1.0
+        if gate_consistency and (adaptation < 3 or other_grade < 3):
+            weight = retention
+        consistency.append(weight * agreement / 3)
 
-    # Student. Score the repair and final answer together before averaging.
+    # A correct final answer earns its bonus only on the same retry as a repair.
     progress = []
     for repaired, correct in revisions:
         if (repaired is not None and type(repaired) is not bool) or type(correct) is not bool:
             raise ValueError("Use True or False, with None allowed for unobserved repair.")
-        repair_credit = int(repaired is True)
-        final_bonus = int(correct) if repaired is True or not gate_final else 0
-        progress.append(repair_credit + final_bonus)
+        repair_credit = repaired is True
+        final_bonus = correct and (repair_credit or not gate_final)
+        progress.append(int(repair_credit) + int(final_bonus))
 
+    # Each of the four terms is worth one quarter of the reward.
     return (adaptation / 3 + fmean(consistency) + fmean(progress)) / 4
 
 
 def advantages(rewards):
     """Illustrative GRPO normalization across alternatives for ONE exact input."""
-    mu, sd = fmean(rewards), pstdev(rewards)
-    return [(r - mu) / sd if sd else 0.0 for r in rewards]
+    mean = fmean(rewards)
+    spread = pstdev(rewards)
+    if spread == 0:
+        return [0.0 for _ in rewards]
+    return [(reward - mean) / spread for reward in rewards]
 
 
 def check():

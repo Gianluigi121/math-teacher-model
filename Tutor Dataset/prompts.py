@@ -12,23 +12,56 @@ COMMON = (
 
 @dataclass(frozen=True)
 class Task:
+    """One prompt and the text fields and yes/no checks its reply must contain."""
+
     instructions: str
     strings: tuple[str, ...]
     checks: tuple[str, ...] = ()
     tokens: int = 1200
 
     def schema(self):
+        """Define the required reply fields and their types."""
         properties = {field: {"type": "string"} for field in self.strings}
-        properties.update({field: {"type": "boolean"} for field in self.checks})
+        for field in self.checks:
+            properties[field] = {"type": "boolean"}
         if "status" in properties:
             properties["status"]["enum"] = ["accepted", "rejected"]
-        return {"type": "object", "properties": properties,
-                "required": list(properties), "additionalProperties": False}
+        return {
+            "type": "object",
+            "properties": properties,
+            "required": list(properties),
+            "additionalProperties": False,
+        }
 
     def request(self, stage, model, payload):
-        return dict(stage=stage, model=model, payload=payload, schema=self.schema(),
-                    instructions=COMMON + "\n\n" + self.instructions,
-                    max_output_tokens=self.tokens)
+        """Build the request dictionary for the client."""
+        return {
+            "stage": stage,
+            "model": model,
+            "payload": payload,
+            "schema": self.schema(),
+            "instructions": COMMON + "\n\n" + self.instructions,
+            "max_output_tokens": self.tokens,
+        }
+
+    def parse_reply(self, reply, stage, group_id):
+        """Check the fields and trim text for both scripted and live replies."""
+        error = f"Invalid {stage} response for {group_id}"
+        if not isinstance(reply, dict) or set(reply) != set(self.strings + self.checks):
+            raise RuntimeError(error)
+
+        result = reply.copy()
+        for field in self.strings:
+            if not isinstance(reply[field], str):
+                raise RuntimeError(error)
+            result[field] = reply[field].strip()
+            # A rejected pair has no student work. An accepted pair has no reason.
+            if stage != "pair" and not result[field]:
+                raise RuntimeError(f"Empty {stage} response for {group_id}")
+        for field in self.checks:
+            if not isinstance(reply[field], bool):
+                raise RuntimeError(error)
+        return result
 
 
 PAIR = Task(
@@ -58,7 +91,9 @@ decimal or fraction, with percentages in percentage points. Omit unit symbols.
 If the key is suspect or either mistake would be contrived or ambiguous, set
 status to "rejected", explain why briefly in reason, and leave a_work, b_work
 and student_wrong_answer empty.""",
-    ("status", "reason", "student_wrong_answer", "a_work", "b_work"), tokens=2400)
+    strings=("status", "reason", "student_wrong_answer", "a_work", "b_work"),
+    tokens=2400,
+)
 
 
 PARAPHRASE = Task(
@@ -73,7 +108,9 @@ a new one. A spelling or punctuation change alone is insufficient.
 
 Return just the rewritten work in student_reasoning. The separate answer
 and help request stay fixed outside this field.""",
-    ("student_reasoning",), tokens=1024)
+    strings=("student_reasoning",),
+    tokens=1024,
+)
 
 
 DIAGNOSE = Task(
@@ -91,7 +128,10 @@ a hint, a full solution or the final answer.
 If the work is correct, ambiguous, inconsistent with the answer, or requires
 multiple unrelated errors, set supported to false and briefly state the
 problem with the evidence in teacher_diagnosis.""",
-    ("teacher_diagnosis",), ("supported",), tokens=1200)
+    strings=("teacher_diagnosis",),
+    checks=("supported",),
+    tokens=1200,
+)
 
 
 HINT = Task(
@@ -105,7 +145,9 @@ Leave the corrected step and the final answer for the learner to discover.
 Do not embed either in a leading question, a choice, a formula or words.
 Avoid generic prompts to check everything, multiple tasks, greetings,
 evaluations, explanations and references to the private diagnosis.""",
-    ("teacher_response",), tokens=900)
+    strings=("teacher_response",),
+    tokens=900,
+)
 
 
 VERIFY = Task(
@@ -139,9 +181,18 @@ attempt fails or evidence is uncertain.
 
 In notes give concise evidence for both mistakes and both paraphrases. Name
 the affected variants and the specific issue for any failed check.""",
-    ("correct_answer", "a_answer", "a_prime_answer", "b_answer", "b_prime_answer", "notes"),
-    ("math_valid", "errors_distinct", "paraphrases_faithful", "diagnoses_accurate",
-     "hints_targeted", "no_disclosure", "strategy_consistent"), tokens=3200)
+    strings=("correct_answer", "a_answer", "a_prime_answer", "b_answer", "b_prime_answer", "notes"),
+    checks=(
+        "math_valid", "errors_distinct", "paraphrases_faithful", "diagnoses_accurate",
+        "hints_targeted", "no_disclosure", "strategy_consistent",
+    ),
+    tokens=3200,
+)
 
-TASKS = {"pair": PAIR, "paraphrase": PARAPHRASE, "diagnose": DIAGNOSE,
-         "hint": HINT, "verify": VERIFY}
+TASKS = {
+    "pair": PAIR,
+    "paraphrase": PARAPHRASE,
+    "diagnose": DIAGNOSE,
+    "hint": HINT,
+    "verify": VERIFY,
+}

@@ -1,12 +1,11 @@
-"""Scripted offline walkthrough of the algebra example in the research plan.
-
-Only for exercising the code. No model, credentials or dataset are involved.
-"""
+"""Scripted replies for the offline demo, tests and prompt guide."""
 import prompts
 
 PROBLEM = {
-    "id": "walkthrough", "split": "train",
-    "question": "Solve 2(x + 4) + 2 = 16 for x.", "correct_answer": "3",
+    "id": "walkthrough",
+    "split": "train",
+    "question": "Solve 2(x + 4) + 2 = 16 for x.",
+    "correct_answer": "3",
     "correct_solution": "Subtract 2 from both sides to get 2(x + 4) = 14. "
                         "Divide by 2 to get x + 4 = 7, then subtract 4 to get x = 3.",
 }
@@ -24,6 +23,7 @@ PRIMES = {
 }
 ERROR_A = "When expanding the brackets, the student multiplied x by 2 but left the 4 unchanged."
 ERROR_B = "The student removed 2 from the left side but added 2 on the right."
+DIAGNOSES = {A: ERROR_A, PRIMES[A]: ERROR_A, B: ERROR_B, PRIMES[B]: ERROR_B}
 HINTS = {
     A: "Which terms inside the parentheses does the outside factor multiply?",
     PRIMES[A]: "When you expand the parentheses, what does the outside number multiply?",
@@ -33,23 +33,35 @@ HINTS = {
 
 
 def scripted(*, key, stage, payload, **unused):
+    """Use the same inputs and output fields as the five real prompts."""
     if stage == "pair":
-        return dict(status="accepted", reason="", student_wrong_answer="5", a_work=A, b_work=B)
+        return {"status": "accepted", "reason": "", "student_wrong_answer": "5", "a_work": A, "b_work": B}
+
     if stage == "paraphrase":
-        return dict(student_reasoning=PRIMES[payload["student_reasoning"]])
-    if stage in ("diagnose", "hint"):
+        return {"student_reasoning": PRIMES[payload["student_reasoning"]]}
+
+    if stage == "diagnose":
         work = payload["student_reasoning"]
-        diagnosis = ERROR_A if work in (A, PRIMES[A]) else ERROR_B
-        if stage == "diagnose":
-            return dict(teacher_diagnosis=diagnosis, supported=True)
-        if payload["teacher_diagnosis"] != diagnosis:
+        return {"teacher_diagnosis": DIAGNOSES[work], "supported": True}
+
+    if stage == "hint":
+        work = payload["student_reasoning"]
+        if payload["teacher_diagnosis"] != DIAGNOSES[work]:
             raise ValueError("The diagnosis does not match this student's work.")
-        return dict(teacher_response=HINTS[work])
+        return {"teacher_response": HINTS[work]}
+
     if stage == "verify":
-        return dict(correct_answer="3", a_answer="5", a_prime_answer="5",
-                    b_answer="5", b_prime_answer="5",
-                    notes="Scripted check. A and A′ reach 2x = 10 by distributing only to x. "
-                          "B and B′ reach x + 4 = 9 by changing the two sides differently. "
-                          "Each method gives 5. The hints address distribution and balance respectively.",
-                    **dict.fromkeys(prompts.VERIFY.checks, True))
+        return {
+            "correct_answer": PROBLEM["correct_answer"],
+            "a_answer": "5",
+            "a_prime_answer": "5",
+            "b_answer": "5",
+            "b_prime_answer": "5",
+            "notes": (
+                "Scripted check. A and A′ reach 2x = 10 by distributing only to x. "
+                "B and B′ reach x + 4 = 9 by changing the two sides differently. "
+                "Each method gives 5. The hints address distribution and balance respectively."
+            ),
+            **dict.fromkeys(prompts.VERIFY.checks, True),
+        }
     raise ValueError("Unexpected stage")

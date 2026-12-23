@@ -6,16 +6,21 @@ from pathlib import Path
 
 from prompts import REQUEST
 
+# Keep the review page limited to what a reviewer needs to see or export.
+GROUP_FIELDS = ("group_id", "fingerprint", "question", "correct_answer", "split")
+ATTEMPT_FIELDS = (
+    "variant", "student_reasoning", "student_wrong_answer", "teacher_diagnosis", "teacher_response",
+)
+
 
 def write_review(path: Path, groups: list[dict]) -> None:
-    """Embed only the fields needed to judge the work and sign off this exact draft."""
+    """Write a standalone page for reviewing each group of four student attempts."""
     items = []
     for group in groups:
-        item = {k: group[k] for k in ("group_id", "fingerprint", "question", "correct_answer", "split")}
+        item = {field: group[field] for field in GROUP_FIELDS}
         item["notes"] = group["verification"]["notes"]
         item["rows"] = [
-            {k: row[k] for k in ("variant", "student_reasoning", "student_wrong_answer",
-                                 "teacher_diagnosis", "teacher_response")}
+            {field: row[field] for field in ATTEMPT_FIELDS}
             for row in group["rows"]
         ]
         items.append(item)
@@ -148,63 +153,78 @@ footer {margin-top:16px}
 <script>
 "use strict";
 const el = id => document.getElementById(id);
-const groups = JSON.parse(el("groups").textContent);
 const boxes = [...el("checks").querySelectorAll("input")];
 const labels = {pending: "Pending", approve: "Approved", reject: "Rejected"};
-const reviews = groups.map(() => ({decision:"pending", notes:"", checks:boxes.map(() => false)}));
-let current = 0, visible = false, dirty = false;
 
-function decisions() {
-  return reviews.flatMap(({decision, notes}, i) => {
-    if (decision === "pending") return [];
-    const {group_id, fingerprint} = groups[i];
-    return [{group_id, fingerprint, decision, notes:notes.trim()}];
-  });
+// Keep each group's draft and the reviewer's choices together as they navigate.
+const groups = JSON.parse(el("groups").textContent);
+const reviews = groups.map(group => ({
+  group,
+  decision: "pending",
+  notes: "",
+  checks: boxes.map(() => false)
+}));
+let current = 0;
+let feedbackVisible = false;
+let unsavedChanges = false;
+
+function completedReviews() {
+  return reviews.filter(review => review.decision !== "pending");
 }
 
-function controls() {
+function pickerLabel(index) {
+  const {group, decision} = reviews[index];
+  return `${index + 1}. ${group.group_id} · ${labels[decision]}`;
+}
+
+function updateControls() {
   const review = reviews[current];
   const decided = review.decision !== "pending";
-  el("checks").hidden = !visible;
-  el("checks").disabled = el("notes").disabled = decided;
-  el("approve").disabled = decided || !visible || !review.checks.every(Boolean);
+  el("checks").hidden = !feedbackVisible;
+  el("checks").disabled = decided;
+  el("notes").disabled = decided;
+  el("approve").disabled = decided || !feedbackVisible || !review.checks.every(Boolean);
   el("reject").disabled = decided || !review.notes.trim();
   el("undo").hidden = !decided;
-  el("guidance").textContent = decided ? "Reopen to change your decision." :
-    visible ? "Confirm all four checks to approve the entire group." :
-              "Reveal the answers and feedback to complete the approval checklist.";
+
+  const guidance = el("guidance");
+  if (decided) {
+    guidance.textContent = "Reopen to change your decision.";
+  } else if (feedbackVisible) {
+    guidance.textContent = "Confirm all four checks to approve the entire group.";
+  } else {
+    guidance.textContent = "Reveal the answers and feedback to complete the approval checklist.";
+  }
 }
 
-function showDecision() {
-  const count = decisions().length;
+function updateStatus() {
+  const count = completedReviews().length;
   const decision = reviews[current].decision;
   el("status").dataset.decision = decision;
   el("status").textContent = labels[decision];
-  el("picker").options[current].textContent =
-    (current + 1) + ". " + groups[current].group_id + " · " + labels[decision];
-  el("count").textContent = count + " of " + groups.length + " reviewed";
+  el("picker").options[current].textContent = pickerLabel(current);
+  el("count").textContent = `${count} of ${reviews.length} reviewed`;
   el("progress").value = count;
-  el("save").disabled = !count && !dirty;
-  controls();
+  el("save").disabled = !count && !unsavedChanges;
 }
 
-function reveal(value) {
-  visible = value;
+function showFeedback(visible) {
+  feedbackVisible = visible;
   el("reveal").textContent = visible ? "Hide answers and feedback" : "Reveal answers and feedback";
   el("reveal").setAttribute("aria-expanded", String(visible));
   el("answer").hidden = !visible;
-  el("auto").hidden = !visible || !groups[current].notes;
+  el("auto").hidden = !visible || !reviews[current].group.notes;
   el("auto").open = false;
   document.querySelectorAll(".target").forEach(node => node.hidden = !visible);
-  controls();
+  updateControls();
 }
 
-function show(i) {
-  current = i;
-  const group = groups[i];
-  el("picker").selectedIndex = i;
-  el("previous").disabled = i === 0;
-  el("next").disabled = i === groups.length - 1;
+function showGroup(index) {
+  current = index;
+  const {group, checks, notes} = reviews[index];
+  el("picker").selectedIndex = index;
+  el("previous").disabled = index === 0;
+  el("next").disabled = index === reviews.length - 1;
   el("split").textContent = group.split + " · " + group.group_id;
   el("question").textContent = group.question;
   el("answer").textContent = "Correct answer · " + group.correct_answer;
@@ -220,52 +240,63 @@ function show(i) {
     card.querySelector(".hint").textContent = row.teacher_response;
     el("work").append(card);
   }
-  boxes.forEach((box, k) => box.checked = reviews[i].checks[k]);
-  el("notes").value = reviews[i].notes;
-  reveal(false);
-  showDecision();
+  boxes.forEach((box, i) => box.checked = checks[i]);
+  el("notes").value = notes;
+  showFeedback(false);
+  updateStatus();
 }
 
-function choose(value) {
-  if (el(value === "pending" ? "undo" : value).disabled) return;
-  reviews[current].decision = value;
-  dirty = true;
-  showDecision();
+function choose(decision) {
+  const button = decision === "pending" ? "undo" : decision;
+  if (el(button).disabled) return;
+  reviews[current].decision = decision;
+  unsavedChanges = true;
+  updateControls();
+  updateStatus();
 }
 
-el("picker").onchange = () => show(el("picker").selectedIndex);
-el("previous").onclick = () => show(current - 1);
-el("next").onclick = () => show(current + 1);
-el("reveal").onclick = () => reveal(!visible);
-boxes.forEach((box, k) => box.onchange = () => {
-  reviews[current].checks[k] = box.checked;
-  controls();
-});
+el("picker").onchange = () => showGroup(el("picker").selectedIndex);
+el("previous").onclick = () => showGroup(current - 1);
+el("next").onclick = () => showGroup(current + 1);
+el("reveal").onclick = () => showFeedback(!feedbackVisible);
+for (const [index, box] of boxes.entries()) {
+  box.onchange = () => {
+    reviews[current].checks[index] = box.checked;
+    updateControls();
+  };
+}
 el("notes").oninput = () => {
   reviews[current].notes = el("notes").value;
-  controls();
+  updateControls();
 };
 el("approve").onclick = () => choose("approve");
 el("reject").onclick = () => choose("reject");
 el("undo").onclick = () => choose("pending");
 el("save").onclick = () => {
-  const blob = new Blob([JSON.stringify(decisions(), null, 2)], {type:"application/json"});
+  // Pending drafts never enter decisions.json.
+  const decisions = completedReviews().map(({group, decision, notes}) => ({
+    group_id: group.group_id,
+    fingerprint: group.fingerprint,
+    decision,
+    notes: notes.trim()
+  }));
+  const blob = new Blob([JSON.stringify(decisions, null, 2)], {type:"application/json"});
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = "decisions.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  dirty = false;
-  showDecision();
+  unsavedChanges = false;
+  updateStatus();
 };
 window.onbeforeunload = event => {
-  if (dirty) { event.preventDefault(); event.returnValue = true; }
+  if (unsavedChanges) { event.preventDefault(); event.returnValue = true; }
 };
-if (groups.length) {
-  groups.forEach((g, i) => el("picker").add(new Option((i + 1) + ". " + g.group_id + " · Pending")));
-  el("progress").max = groups.length;
+if (reviews.length) {
+  reviews.forEach((review, index) => el("picker").add(new Option(pickerLabel(index))));
+  el("progress").max = reviews.length;
   document.querySelector("main").hidden = false;
-  show(0);
+  showGroup(0);
 } else {
   el("empty").hidden = false;
 }
